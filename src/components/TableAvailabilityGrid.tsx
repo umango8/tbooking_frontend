@@ -138,19 +138,23 @@ export function TableAvailabilityGrid({
           const statusLabel =
             table.status === "INACTIVE"
               ? "Inactive"
-              : !table.canAccommodate
-                ? table.capacity < partySize
-                  ? `Seats ${table.capacity} · Too small`
-                  : `For ${
-                      table.capacity === 4
-                        ? "3–4"
-                        : table.capacity === 6
-                          ? "5–6"
-                          : table.capacity
-                    } guests`
-                : table.status === "UNAVAILABLE"
-                  ? "Unavailable"
-                  : "Available";
+              : table.conflictStatus === "SEATED"
+                ? "Seated"
+                : table.conflictStatus === "BOOKED"
+                  ? "Booked"
+                  : !table.canAccommodate
+                    ? table.capacity < partySize
+                      ? `Seats ${table.capacity} · Too small`
+                      : `For ${
+                          table.capacity === 4
+                            ? "3–4"
+                            : table.capacity === 6
+                              ? "5–6"
+                              : table.capacity
+                        } guests`
+                    : table.status === "UNAVAILABLE"
+                      ? "Unavailable"
+                      : "Available";
 
           return (
             <button

@@ -118,25 +118,28 @@ export function BookingPortal({ slug }: { slug: string }) {
           partySize,
           durationMins: BOOKING_DURATION_MINS,
         });
+        const futureSlots = data.slots.filter(
+          (s) => new Date(s.iso).getTime() > Date.now()
+        );
         setRestaurant(data.restaurant);
         setNextAvailableInfo(data.nextAvailableInfo ?? null);
-        setSlots(data.slots);
+        setSlots(futureSlots);
 
         let nextSlot: SlotOption | null = null;
         if (preferredIso) {
-          nextSlot = data.slots.find((s) => s.iso === preferredIso) ?? null;
+          nextSlot = futureSlots.find((s) => s.iso === preferredIso) ?? null;
         }
         if (!nextSlot) {
           nextSlot =
-            data.slots.find((s) => s.mealType === selectedMeal && s.availableTables > 0) ??
-            data.slots.find((s) => s.mealType === selectedMeal) ??
-            data.slots.find((s) => s.availableTables > 0) ??
-            data.slots[0] ??
+            futureSlots.find((s) => s.mealType === selectedMeal && s.availableTables > 0) ??
+            futureSlots.find((s) => s.mealType === selectedMeal) ??
+            futureSlots.find((s) => s.availableTables > 0) ??
+            futureSlots[0] ??
             null;
         }
 
         if (nextSlot?.mealType && !preferredIso && nextSlot.mealType !== selectedMeal) {
-          const hasCurrentMeal = data.slots.some((s) => s.mealType === selectedMeal);
+          const hasCurrentMeal = futureSlots.some((s) => s.mealType === selectedMeal);
           if (!hasCurrentMeal) {
             setSelectedMeal(nextSlot.mealType);
           }

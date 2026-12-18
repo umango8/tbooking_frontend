@@ -9,6 +9,7 @@ export interface TableSlotStatus {
   isActive: boolean;
   canAccommodate: boolean;
   status: TableAvailabilityStatus;
+  conflictStatus?: "BOOKED" | "SEATED" | null;
 }
 
 export interface SlotOption {

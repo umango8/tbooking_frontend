@@ -118,8 +118,9 @@ export function BookingPortal({ slug }: { slug: string }) {
           partySize,
           durationMins: BOOKING_DURATION_MINS,
         });
+        const minBookableMs = Date.now() + 30 * 60 * 1000;
         const futureSlots = data.slots.filter(
-          (s) => new Date(s.iso).getTime() > Date.now()
+          (s) => new Date(s.iso).getTime() >= minBookableMs
         );
         setRestaurant(data.restaurant);
         setNextAvailableInfo(data.nextAvailableInfo ?? null);

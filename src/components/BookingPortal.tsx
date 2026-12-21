@@ -41,8 +41,14 @@ import { TableAvailabilityGrid } from "./TableAvailabilityGrid";
 const BOOKING_DURATION_MINS = 60;
 
 function getDefaultMealForNow(): MealType {
-  const now = new Date();
-  const mins = now.getHours() * 60 + now.getMinutes();
+  const istTime = new Date().toLocaleTimeString("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  const [h = 0, m = 0] = istTime.split(":").map(Number);
+  const mins = h * 60 + m;
   if (mins < 11 * 60 + 30) return "BREAKFAST";
   if (mins < 17 * 60 + 30) return "LUNCH";
   return "DINNER";
@@ -417,7 +423,9 @@ export function BookingPortal({ slug }: { slug: string }) {
                     Select Session
                   </label>
                   <div className="grid grid-cols-3 gap-1.5 rounded-xl border border-[#E8E4DC] bg-[#FAF9F6] p-1">
-                    {(["BREAKFAST", "LUNCH", "DINNER"] as MealType[]).map((meal) => (
+                    {(["BREAKFAST", "LUNCH", "DINNER"] as MealType[]).map((meal) => {
+                      const activeMeal = selectedSlot?.mealType ?? selectedMeal;
+                      return (
                       <button
                         key={meal}
                         type="button"
@@ -433,7 +441,7 @@ export function BookingPortal({ slug }: { slug: string }) {
                           setSelectedTableId(firstOpen?.freeTables[0]?.id ?? "");
                         }}
                         className={`rounded-lg py-1.5 text-xs font-semibold transition ${
-                          selectedMeal === meal
+                          activeMeal === meal
                             ? "bg-[#174D3A] text-white shadow-xs"
                             : "text-[#222522] hover:bg-white"
                         }`}
@@ -444,7 +452,8 @@ export function BookingPortal({ slug }: { slug: string }) {
                             ? "Lunch"
                             : "Dinner"}
                       </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 

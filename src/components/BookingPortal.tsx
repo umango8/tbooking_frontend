@@ -298,7 +298,7 @@ export function BookingPortal({ slug }: { slug: string }) {
     loadAvailability();
   };
 
-  const restaurantName = restaurant?.name || "Dine In 60";
+  const restaurantName = restaurant?.name || "DineIn60";
   const canProceed =
     Boolean(selectedSlot && selectedSlot.availableTables > 0 && selectedTable) &&
     !loadingSlots;

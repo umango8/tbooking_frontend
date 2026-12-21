@@ -41,7 +41,7 @@ const QUICK_CANCEL_REASONS = [
 
 export function ConfirmationCard({
   booking,
-  restaurantName = "Dine In 60",
+  restaurantName = "DineIn60",
   supportPhone,
   onUpdated,
   onCancelled,

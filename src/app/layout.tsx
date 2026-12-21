@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dine In 60 — Table Reservations",
+  title: "DineIn60 — Table Reservations",
   description: "Reserve your table online with real-time 60-minute availability.",
 };
 

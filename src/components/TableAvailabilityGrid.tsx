@@ -187,44 +187,47 @@ export function TableAvailabilityGrid({
               type="button"
               disabled={!isAvailable}
               onClick={() => isAvailable && onSelectTable(table.id)}
-              className={`group relative flex items-center justify-between gap-2.5 rounded-xl border p-3 text-left transition-all duration-200 ${
+              className={`group relative flex flex-col justify-between gap-2.5 rounded-xl border p-3.5 text-left transition-all duration-200 ${
                 isSelected
                   ? "border-[#174D3A] bg-[#174D3A]/[0.04] ring-2 ring-[#C6A46C]/60 shadow-sm"
                   : CARD_STYLES[kind]
               }`}
             >
-              <div className="flex items-center gap-3.5">
+              {/* Top Row: Table Icon + Status Badge */}
+              <div className="flex w-full items-center justify-between gap-2">
                 <TableIllustration
                   capacity={table.capacity}
                   kind={kind}
                   selected={isSelected}
                 />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-[#222522]">
-                      Table {table.name}
-                    </span>
-                    {isSelected && (
-                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#174D3A] text-white">
-                        <Check className="h-2.5 w-2.5" />
-                      </span>
-                    )}
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-medium ${BADGE_STYLES[kind].wrap}`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${BADGE_STYLES[kind].dot}`}
+                  />
+                  {statusLabel}
+                </span>
+              </div>
+
+              {/* Bottom Row: Table Name + Capacity + Selected Check */}
+              <div className="flex w-full items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate whitespace-nowrap text-sm font-semibold text-[#222522]">
+                    Table {table.name}
                   </div>
-                  <div className="mt-0.5 flex items-center gap-1 text-xs text-[#777777]">
-                    <Users className="h-3 w-3" />
+                  <div className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-xs text-[#777777]">
+                    <Users className="h-3 w-3 shrink-0" />
                     <span>{table.capacity} Guests</span>
                   </div>
                 </div>
-              </div>
 
-              <span
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${BADGE_STYLES[kind].wrap}`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${BADGE_STYLES[kind].dot}`}
-                />
-                {statusLabel}
-              </span>
+                {isSelected && (
+                  <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#174D3A] text-white">
+                    <Check className="h-3 w-3" />
+                  </span>
+                )}
+              </div>
             </button>
           );
         })}

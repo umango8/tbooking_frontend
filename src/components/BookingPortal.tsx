@@ -144,9 +144,11 @@ export function BookingPortal({ slug }: { slug: string }) {
             futureSlots.find((s) => s.availableTables > 0) ??
             futureSlots[0] ??
             null;
-          if (nextSlot?.mealType) {
-            setSelectedMeal(nextSlot.mealType);
-          }
+        }
+
+        // Always keep selectedMeal tab in sync with the chosen slot's mealType
+        if (nextSlot?.mealType) {
+          setSelectedMeal(nextSlot.mealType);
         }
 
         setSelectedSlot(nextSlot);
@@ -157,7 +159,7 @@ export function BookingPortal({ slug }: { slug: string }) {
         setLoadingSlots(false);
       }
     },
-    [slug, dateStr, partySize, selectedMeal]
+    [slug, dateStr, partySize]
   );
 
   useEffect(() => {

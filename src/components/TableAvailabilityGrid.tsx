@@ -10,33 +10,36 @@ interface TableAvailabilityGridProps {
   onSelectTable: (tableId: string) => void;
 }
 
+type VisualKind = "AVAILABLE" | "BOOKED" | "SEATED" | "INACTIVE" | "UNAVAILABLE";
+
+function getVisualKind(table: TableSlotStatus): VisualKind {
+  if (table.status === "INACTIVE") return "INACTIVE";
+  if (table.conflictStatus === "SEATED") return "SEATED";
+  if (table.conflictStatus === "BOOKED") return "BOOKED";
+  if (table.status === "AVAILABLE" && table.canAccommodate) return "AVAILABLE";
+  return "UNAVAILABLE";
+}
+
 function TableIllustration({
   capacity,
-  status,
+  kind,
   selected,
 }: {
   capacity: number;
-  status: TableSlotStatus["status"];
+  kind: VisualKind;
   selected: boolean;
 }) {
-  const stroke =
-    status === "INACTIVE"
-      ? "#B0B0B0"
-      : status === "UNAVAILABLE"
-        ? "#D65C5C"
-        : selected
-          ? "#174D3A"
-          : "#26845B";
-
-  const fill =
-    status === "INACTIVE"
-      ? "#F3F2EF"
-      : status === "UNAVAILABLE"
-        ? "#FDF2F2"
-        : selected
-          ? "#E9F2EE"
-          : "#F2F8F5";
-
+  const palette: Record<VisualKind, { stroke: string; fill: string }> = {
+    AVAILABLE: {
+      stroke: selected ? "#174D3A" : "#26845B",
+      fill: selected ? "#E9F2EE" : "#F2F8F5",
+    },
+    BOOKED: { stroke: "#1D6FA5", fill: "#EFF6FF" },
+    SEATED: { stroke: "#C26D1F", fill: "#FFF7ED" },
+    UNAVAILABLE: { stroke: "#D65C5C", fill: "#FDF2F2" },
+    INACTIVE: { stroke: "#B0B0B0", fill: "#F3F2EF" },
+  };
+  const { stroke, fill } = palette[kind];
   const seatCount = Math.min(6, Math.max(2, capacity));
 
   return (
@@ -81,6 +84,23 @@ function TableIllustration({
   );
 }
 
+const CARD_STYLES: Record<VisualKind, string> = {
+  AVAILABLE:
+    "border-[#E8E4DC] bg-white hover:-translate-y-0.5 hover:border-[#174D3A]/60 hover:shadow-sm",
+  BOOKED: "cursor-not-allowed border-[#BFDBFE] bg-[#EFF6FF]/65 opacity-95",
+  SEATED: "cursor-not-allowed border-[#FED7AA] bg-[#FFF7ED]/80 opacity-95",
+  UNAVAILABLE: "cursor-not-allowed border-[#F3DADA] bg-[#FEF9F9] opacity-85",
+  INACTIVE: "cursor-not-allowed border-[#EAE8E3] bg-[#F7F6F3] opacity-65",
+};
+
+const BADGE_STYLES: Record<VisualKind, { wrap: string; dot: string }> = {
+  AVAILABLE: { wrap: "bg-[#26845B]/10 text-[#26845B]", dot: "bg-[#26845B]" },
+  BOOKED: { wrap: "bg-[#1D6FA5]/12 text-[#1D6FA5]", dot: "bg-[#1D6FA5]" },
+  SEATED: { wrap: "bg-[#C26D1F]/12 text-[#C26D1F]", dot: "bg-[#C26D1F]" },
+  UNAVAILABLE: { wrap: "bg-[#D65C5C]/10 text-[#D65C5C]", dot: "bg-[#D65C5C]" },
+  INACTIVE: { wrap: "bg-[#9CA3AF]/15 text-[#777777]", dot: "bg-[#9CA3AF]" },
+};
+
 export function TableAvailabilityGrid({
   tables,
   partySize,
@@ -120,8 +140,12 @@ export function TableAvailabilityGrid({
             Available
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#D65C5C]" />
-            Unavailable
+            <span className="h-2 w-2 rounded-full bg-[#1D6FA5]" />
+            Booked
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#C26D1F]" />
+            Seated
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#9CA3AF]" />
@@ -132,15 +156,16 @@ export function TableAvailabilityGrid({
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
         {tables.map((table) => {
-          const isAvailable = table.status === "AVAILABLE" && table.canAccommodate;
+          const kind = getVisualKind(table);
+          const isAvailable = kind === "AVAILABLE";
           const isSelected = isAvailable && selectedTableId === table.id;
 
           const statusLabel =
-            table.status === "INACTIVE"
+            kind === "INACTIVE"
               ? "Inactive"
-              : table.conflictStatus === "SEATED"
+              : kind === "SEATED"
                 ? "Seated"
-                : table.conflictStatus === "BOOKED"
+                : kind === "BOOKED"
                   ? "Booked"
                   : !table.canAccommodate
                     ? table.capacity < partySize
@@ -152,7 +177,7 @@ export function TableAvailabilityGrid({
                               ? "5–6"
                               : table.capacity
                         } guests`
-                    : table.status === "UNAVAILABLE"
+                    : kind === "UNAVAILABLE"
                       ? "Unavailable"
                       : "Available";
 
@@ -165,17 +190,13 @@ export function TableAvailabilityGrid({
               className={`group relative flex items-center justify-between gap-2.5 rounded-xl border p-3 text-left transition-all duration-200 ${
                 isSelected
                   ? "border-[#174D3A] bg-[#174D3A]/[0.04] ring-2 ring-[#C6A46C]/60 shadow-sm"
-                  : isAvailable
-                    ? "border-[#E8E4DC] bg-white hover:-translate-y-0.5 hover:border-[#174D3A]/60 hover:shadow-sm"
-                    : table.status === "INACTIVE"
-                      ? "cursor-not-allowed border-[#EAE8E3] bg-[#F7F6F3] opacity-65"
-                      : "cursor-not-allowed border-[#F3DADA] bg-[#FEF9F9] opacity-85"
+                  : CARD_STYLES[kind]
               }`}
             >
               <div className="flex items-center gap-3.5">
                 <TableIllustration
                   capacity={table.capacity}
-                  status={table.status}
+                  kind={kind}
                   selected={isSelected}
                 />
                 <div>
@@ -197,22 +218,10 @@ export function TableAvailabilityGrid({
               </div>
 
               <span
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                  table.status === "AVAILABLE" && table.canAccommodate
-                    ? "bg-[#26845B]/10 text-[#26845B]"
-                    : table.status === "INACTIVE"
-                      ? "bg-[#9CA3AF]/15 text-[#777777]"
-                      : "bg-[#D65C5C]/10 text-[#D65C5C]"
-                }`}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ${BADGE_STYLES[kind].wrap}`}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    table.status === "AVAILABLE" && table.canAccommodate
-                      ? "bg-[#26845B]"
-                      : table.status === "INACTIVE"
-                        ? "bg-[#9CA3AF]"
-                        : "bg-[#D65C5C]"
-                  }`}
+                  className={`h-1.5 w-1.5 rounded-full ${BADGE_STYLES[kind].dot}`}
                 />
                 {statusLabel}
               </span>

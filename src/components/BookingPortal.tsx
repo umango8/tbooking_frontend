@@ -40,6 +40,14 @@ import { TableAvailabilityGrid } from "./TableAvailabilityGrid";
 
 const BOOKING_DURATION_MINS = 60;
 
+function getDefaultMealForNow(): MealType {
+  const now = new Date();
+  const mins = now.getHours() * 60 + now.getMinutes();
+  if (mins < 11 * 60 + 30) return "BREAKFAST";
+  if (mins < 17 * 60 + 30) return "LUNCH";
+  return "DINNER";
+}
+
 export function BookingPortal({ slug }: { slug: string }) {
   const storageKey = `booking_active_${slug}`;
 
@@ -48,7 +56,7 @@ export function BookingPortal({ slug }: { slug: string }) {
 
   // Reservation search controls
   const [dateStr, setDateStr] = useState(() => getLocalDateValue(0));
-  const [selectedMeal, setSelectedMeal] = useState<MealType>("DINNER");
+  const [selectedMeal, setSelectedMeal] = useState<MealType>(() => getDefaultMealForNow());
   const [partySize, setPartySize] = useState(2);
 
   // Availability data
@@ -131,17 +139,12 @@ export function BookingPortal({ slug }: { slug: string }) {
           nextSlot = futureSlots.find((s) => s.iso === preferredIso) ?? null;
         }
         if (!nextSlot) {
+          // Automatically pick the soonest available slot based on current time
           nextSlot =
-            futureSlots.find((s) => s.mealType === selectedMeal && s.availableTables > 0) ??
-            futureSlots.find((s) => s.mealType === selectedMeal) ??
             futureSlots.find((s) => s.availableTables > 0) ??
             futureSlots[0] ??
             null;
-        }
-
-        if (nextSlot?.mealType && !preferredIso && nextSlot.mealType !== selectedMeal) {
-          const hasCurrentMeal = futureSlots.some((s) => s.mealType === selectedMeal);
-          if (!hasCurrentMeal) {
+          if (nextSlot?.mealType) {
             setSelectedMeal(nextSlot.mealType);
           }
         }

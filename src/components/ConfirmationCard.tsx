@@ -39,6 +39,20 @@ const QUICK_CANCEL_REASONS = [
   "Group size changed",
 ];
 
+function getMealLabel(iso: string): "Breakfast" | "Lunch" | "Dinner" {
+  const istTime = new Date(iso).toLocaleTimeString("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  const [h = 0, m = 0] = istTime.split(":").map(Number);
+  const mins = h * 60 + m;
+  if (mins < 11 * 60 + 30) return "Breakfast";
+  if (mins < 18 * 60) return "Lunch";
+  return "Dinner";
+}
+
 export function ConfirmationCard({
   booking,
   restaurantName = "DineIn60",
@@ -55,6 +69,7 @@ export function ConfirmationCard({
   );
 
   const refCode = booking.id.slice(-6).toUpperCase();
+  const mealLabel = getMealLabel(booking.startTime);
 
   const handleExtend = async (extraMins: number) => {
     setUpdating(true);
@@ -148,8 +163,8 @@ export function ConfirmationCard({
     const rows = [
       ["GUEST NAME", booking.customerName],
       [
-        "DATE & TIME",
-        `${formatDateReadable(booking.startTime)} · ${formatTimeShort(
+        "DATE & SESSION",
+        `${formatDateReadable(booking.startTime)} · ${mealLabel} · ${formatTimeShort(
           booking.startTime
         )} – ${formatTimeShort(booking.endTime)} (60 min)`,
       ],
@@ -298,7 +313,9 @@ export function ConfirmationCard({
                   {formatTimeShort(booking.startTime)} –{" "}
                   {formatTimeShort(booking.endTime)}
                 </p>
-                <p className="text-[11px] text-[#777777]">60-minute dining slot</p>
+                <p className="text-[11px] text-[#777777]">
+                  {mealLabel} · 60-minute dining slot
+                </p>
               </div>
             </div>
 

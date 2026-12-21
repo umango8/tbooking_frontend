@@ -41,7 +41,7 @@ const QUICK_CANCEL_REASONS = [
 
 export function ConfirmationCard({
   booking,
-  restaurantName = "Spice Garden",
+  restaurantName = "Dine In 60",
   supportPhone,
   onUpdated,
   onCancelled,
